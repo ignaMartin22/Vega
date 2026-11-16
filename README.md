@@ -1,248 +1,195 @@
 # 💧 SATY
 
 **Evidencia satelital del agua de la Puna, con trazabilidad verificable.**
-Confianza verificable entre la minería, las comunidades y los compradores de litio.
 
-**▶ [Ver el video de presentación de SATY · 3:20](https://drive.google.com/file/d/1rW17Wow7_g7PO2O40emRCBVzc96JT3yc/view?usp=sharing)**
+Plataforma de observación y análisis ambiental para explorar la evolución de humedales altoandinos y salares a partir de imágenes Sentinel-2.
 
-### Demo local para grabar
+**[▶ Ver el video de presentación · 3:20](https://drive.google.com/file/d/1rW17Wow7_g7PO2O40emRCBVzc96JT3yc/view?usp=sharing)**
 
-Ejecutar `npm run demo -w @vega/frontend` para abrir el explorador en `http://127.0.0.1:5173/?demo=1`. Incluye un análisis Sentinel-2 real precalculado, reproducción temporal, calidad y comprobación de integridad local; el recorrido preparado no requiere API ni RPC. Guion, límites y operación: [Grabar la demo](docs/GRABAR_DEMO.md).
+**NASA Space Apps Challenge** · Observación de la Tierra · Datos abiertos · Humedales altoandinos
 
-> **Hackathon Argentina Space 2026** · Salta, 11–13 de noviembre · **Track Blockchain Avalanche**
-> **Categoría principal:** Geoespacial (un dato del espacio decide algo on-chain) · **Cruce:** RWA (trazabilidad ambiental del litio)
-> ⏰ **Entrega:** viernes 13/11 a las **09:00** (hora de Argentina)
+SATY se presenta en el contexto de [NASA Space Apps Challenge](https://www.spaceappschallenge.org/), un hackathon global que invita a crear soluciones con datos abiertos de NASA y sus agencias espaciales asociadas. El desafío específico, la sede y el enlace oficial del equipo quedan por documentar. Las observaciones que procesa actualmente SATY provienen de **Copernicus Sentinel-2**; no se presentan como imágenes de NASA.
 
----
+## El problema
 
-## 🧭 El problema: información ambiental confiable
+Los humedales altoandinos sostienen biodiversidad, regulan el agua y forman parte de territorios sometidos a presiones ambientales. Observar su evolución de manera continua es difícil: las distancias, las condiciones geográficas y las visitas de campo poco frecuentes dejan información fragmentaria.
 
-> **A las comunidades de la Puna y a los compradores de litio les falta un dato confiable sobre el agua: hoy los estudios de impacto los genera la propia minera.**
+Las imágenes satelitales abiertas permiten ampliar la observación, pero convertirlas en datos comparables requiere delimitar áreas, controlar la calidad, conservar la procedencia y explicar los límites de cada resultado.
 
-En la Puna (Salta, Jujuy, Catamarca), la minería de litio y las comunidades compiten por el agua: vegas, lagunas y humedales cercanos a los salares.
+## La solución
 
-- Los estudios de impacto ambiental los presenta **la propia empresa**. Las comunidades no confían en esos datos.
-- El Estado tiene poca capacidad de control independiente.
-- Los **compradores internacionales de litio** (automotrices y fabricantes de baterías, sobre todo los que venden en Europa) exigen cada vez más **pruebas ambientales creíbles** de su cadena de suministro.
+SATY organiza ese proceso para que investigadores, instituciones, equipos ambientales y actores locales puedan explorar observaciones del territorio y revisar cómo se obtuvieron.
 
-**No existe hoy una fuente de datos sobre el agua en la que todas las partes confíen.**
+- **Observación satelital:** procesamiento de imágenes Sentinel-2 L2A e indicadores de agua superficial, como NDWI.
+- **Flexibilidad geográfica:** análisis de distintas áreas de interés mediante GeoJSON y un catálogo regional disponible en la API.
+- **Evolución temporal:** imágenes, gráfico, fechas y calidad vinculados a la misma observación, con períodos sin datos visibles.
+- **Trazabilidad:** escena, método, geometría y hash asociados a cada registro; publicación en blockchain después de revisión y autorización.
 
-## 💡 La solución
+SATY complementa la investigación y el trabajo de campo. Un indicador satelital necesita contexto y validación científica para convertirse en una interpretación ambiental.
 
-**SATY** permite analizar humedales y áreas de interés de la Puna con imágenes Sentinel-2, conservar la procedencia de cada observación y preparar registros verificables. Una medición solo pasa a **Avalanche** después de la revisión y autorización del equipo; la blockchain aporta integridad y trazabilidad al registro publicado, no certifica por sí sola la interpretación ambiental.
+## Cómo funciona
 
-1. **Medimos.** El servicio consulta escenas **Sentinel-2** (Copernicus), aplica controles de calidad y calcula **NDWI** sobre las áreas seleccionadas.
-2. **Revisamos y preparamos.** Cada observación conserva escena, fecha, cobertura, método y hash. Las geometrías y los umbrales requieren validación antes de publicar.
-3. **Publicamos y verificamos.** Un relayer autorizado puede registrar mediciones aprobadas en Avalanche. El contrato emite **WaterAlert** únicamente si existe un umbral configurado y la medición queda por debajo. El frontend permite contrastar el registro off-chain con la cadena.
-
-### Estado operativo del MVP · 12/11/2026
-
-- El contrato VegaRegistry está desplegado en Avalanche Fuji.
-- El backend incorpora un catálogo regional de 135 salares/salinas y 506 cuerpos de agua cartografiados de las capas documentadas; no es un inventario ecológico exhaustivo.
-- El motor Sentinel-2 compone teselas de una misma adquisición y procesa Polygon/MultiPolygon. La importación GeoJSON de la interfaz web tiene validaciones más restrictivas que la API.
-- La serie de 105 registros del piloto Hombre Muerto es experimental. I3 incorporó en su rama artefactos con 105 `txHash`, pero todavía falta contrastarlos con recibos exitosos, eventos `MeasurementRecorded` y `getMeasurements` en Fuji. La publicación se considera declarada, no verificada; consultar [auditoría de publicación](docs/CHAIN_PUBLICATION_AUDIT.md).
-- La interfaz inicia en modo mock si no se configura la fuente chain. No hay un despliegue público confirmado y el backend debe desplegarse por separado.
-
-Para operar localmente y conocer los límites, consultar [estado integral](docs/PROJECT_STATUS.md), [API de procesamiento](processing/API.md) y [entrega del frontend](docs/FRONTEND_HANDOFF.md).
-
----
-
-## ✅ Test de blockchain (las 4 preguntas)
-
-| Pregunta | Respuesta de SATY |
-|---|---|
-| **1. ¿Quién desconfía de quién?** | Las **comunidades** desconfían de los datos de la **minera**. Los **compradores de litio** necesitan verificar a su **proveedor** sin depender de lo que este declare. El **Estado** no tiene datos propios. Son al menos 3 partes con intereses opuestos. |
-| **2. ¿Qué evento dispara algo on-chain?** | Cuando el relayer autorizado publica una medición aprobada, el contrato registra dato + hash + fecha + fuente. Si el humedal tiene un umbral configurado y el NDWI queda por debajo, emite `WaterAlert`. |
-| **3. ¿Qué pasa si el dato miente?** | La fuente es **pública y reproducible**: cualquiera puede descargar la misma escena Sentinel-2 y recalcular el NDWI. On-chain guardamos el **hash del dato y el ID de la escena**, así que una manipulación se detecta al recalcular. En el MVP publica **un relayer**. En la siguiente etapa publican **varios relayers** de distintas partes (comunidad, universidad, empresa) y el contrato toma la **mediana**, o se usa una **L1 propia** donde esas partes son los validadores. |
-| **4. ¿Quién paga o cobra, y cuánto?** | Pagan las **mineras** que exportan litio, con una **suscripción por salar monitoreado** (orientativo: USD 500–2.000/mes por salar), para mostrar cumplimiento ante compradores y bancos. Pagan también los **compradores y traders** por acceso a reportes verificados de sus proveedores. **Comunidades, ONGs y el Estado** acceden gratis al mapa público, y eso es lo que le da credibilidad al dato. |
-
-### Evento on-chain (en una oración)
-
-> **Cuando el relayer publica una medición de un humedal, el contrato guarda su hash y, si el NDWI está por debajo del umbral, emite `WaterAlert`.**
-
-Función clave: `recordMeasurement(wetlandId, ndwi, sceneId, dataHash, timestamp)`
-
----
-
-## 👥 Quién lo usa y por qué le conviene
-
-| Actor | Para qué |
-|---|---|
-| **Mineras** | Probar ante compradores y bancos que cuidan el agua. Bajar la conflictividad y diferenciarse. |
-| **Compradores de litio** | Debida diligencia ambiental verificable de sus proveedores. |
-| **Comunidades y ONGs** | Controlar con datos que no dependen de la empresa. Sentinel es dato público. |
-| **Estado provincial** | Fiscalizar sin depender de lo que declara cada empresa. |
-| **Bancos y fondos** | Monitoreo ambiental creíble para evaluar el riesgo de un proyecto. |
-
-**Posicionamiento:** *"dato ambiental verificable para exportar litio"*, no *"vigilar a la minera"*.
-
----
-
-## 🛠️ Arquitectura
-
-```
-[1] FUENTE                 [2] QUIEN PUBLICA                 [3] CONTRATO
-Sentinel-2 L2A    ──►   Relayer (Node.js)            ──►   VegaRegistry (Fuji C-Chain)
-(Earth Search STAC)      · busca escenas del humedal         · guarda medición + hash
-                         · calcula NDWI por polígono         · emite WaterAlert si NDWI < umbral
-                         · hashea el registro (keccak256)
-                         · firma la tx con ethers.js
-                                                                     │
-                                                                     ▼
-                                                  Frontend: mapa + serie histórica + "Verificar"
+```mermaid
+flowchart LR
+    A[Área de interés / GeoJSON] --> B[Sentinel-2 L2A / Earth Search]
+    B --> C[Controles de calidad y cálculo NDWI]
+    C --> D[Imágenes, series y procedencia]
+    D --> E[Exploración en SATY]
+    D --> F[Revisión y autorización]
+    F --> G[Relayer]
+    G --> H[VegaRegistry / Avalanche Fuji]
+    H --> I[Verificación contra la cadena]
 ```
 
-### Contrato `VegaRegistry` (Solidity)
+1. **Definir el área.** La interfaz permite cargar un GeoJSON. La API también permite consultar el catálogo de salares y cuerpos de agua.
+2. **Procesar observaciones.** El motor busca escenas, compone teselas cuando corresponde, aplica máscara de calidad SCL y calcula NDWI dentro del área.
+3. **Explorar resultados.** La interfaz reúne imágenes, serie temporal, proporción de píxeles válidos y procedencia. Los períodos sin observación aceptada se conservan como huecos.
+4. **Revisar y verificar.** El archivo permite comprobar integridad local. Una medición revisada y autorizada puede publicarse con el relayer y contrastarse después con Avalanche Fuji.
 
-- `struct Measurement { uint32 wetlandId; int32 ndwi; string sceneId; bytes32 dataHash; uint64 timestamp; }`. El NDWI se guarda ×10.000 como entero.
-- `recordMeasurement(...)`: solo puede llamarla un **publicador autorizado** (allowlist).
-- `setThreshold(wetlandId, threshold)`: umbral por humedal.
-- `event MeasurementRecorded(...)` y `event WaterAlert(wetlandId, ndwi, threshold, timestamp)`.
-- `getMeasurements(wetlandId)`: historial para el frontend.
+El servicio de procesamiento **no publica automáticamente** sus resultados en blockchain.
 
-Punto de partida: el contrato de ejemplo `ThresholdAlert` de la guía del track.
+## Probar la demo
 
----
-
-## 🧰 Tecnologías
-
-| Capa | Tecnología |
-|---|---|
-| **Blockchain** | Avalanche **Fuji C-Chain** (Chain ID `43113`, RPC `https://api.avax-test.network/ext/bc/C/rpc`) |
-| **Smart contracts** | Solidity + **Foundry** (o Hardhat). Remix como plan B para desplegar rápido. |
-| **Wallet** | **Core Wallet** (cuenta exclusiva para el hackathon) + faucet de **Builder Hub** |
-| **Datos satelitales** | **Sentinel-2 L2A** vía **Earth Search STAC** (`https://earth-search.aws.element84.com/v1`, sin API key). **Copernicus Browser** para validar a ojo. |
-| **Procesamiento** | Node.js (TypeScript) con `geotiff` para leer las bandas COG. Alternativa: Python con `pystac-client` y `rasterio`. **NDWI = (B03 − B08) / (B03 + B08)** |
-| **Relayer** | Node.js + **ethers.js v6** |
-| **Backend / hosting** | **Oracle Cloud** (Always Free VM), sponsor del track |
-| **Frontend** | React + Vite, **Leaflet** (mapa, polígonos), **Chart.js** (serie NDWI), ethers.js (lectura del contrato) |
-| **Capa base del mapa** | NASA GIBS o Sentinel-2 true color |
-| **Pitch** | Gamma |
-
----
-
-## 🎯 MVP: qué entra y qué no
-
-**✅ Entra**
-1. **Un salar real** con 2 o 3 humedales (polígonos GeoJSON) y su **serie histórica de NDWI**.
-2. **Contrato `VegaRegistry` desplegado en Fuji** + relayer que **sella mediciones reales** y dispara `WaterAlert`.
-3. **Mapa público** con línea de tiempo y botón **"Verificar"** (recalcula el hash y lo compara con el on-chain).
-
-**❌ No entra (próximas etapas)**
-1. L1 propia de Avalanche con validadores multiparte.
-2. Varios relayers con mediana o quórum, o Chainlink Functions.
-3. Más salares, Landsat para series largas, sensores en campo y reportes para auditorías.
-4. Índices para vegas con vegetación (por ejemplo NDMI = (B08 − B11) / (B08 + B11) o NDVI). El MVP calcula solo NDWI.
-
-### Alcance del NDWI: cuándo no alcanza
-
-El NDWI que usa el MVP, (B03 − B08) / (B03 + B08) según McFeeters, mide **agua libre en superficie**. Sirve para lagunas y espejos de agua, pero hay casos en los que no alcanza:
-
-- **Vegas y humedales con vegetación:** la vegetación da NDWI negativo aunque la vega esté sana (es el caso del AOI 3 del piloto). Un valor bajo, o el cruce de un umbral, **no indica degradación** en esas áreas.
-- **Agua subterránea, nivel de salmuera y volumen:** el índice no los ve. Las vegas de borde de salar dependen del agua subterránea, que se mide con piezómetros y caudales, no con este índice.
-- **Causa:** un cambio de NDWI puede venir de la estación, años secos, sales, hielo o turbidez. El índice no prueba la causa ni atribuye responsabilidades.
-
-Por qué importa: el daño a una vega puede ser real y verificable. En el Salar del Hombre Muerto, la Corte de Justicia de Catamarca (sentencia del 13/03/2024) tuvo por constatado, según un informe de la Dirección Provincial de Gestión Ambiental Minera del 30/09/2021, que la vega del río Trapiche se secó por la captación de agua para la actividad minera. Para seguir vegas como esa hace falta un índice de vegetación, que queda **fuera del MVP**.
-
----
-
-## 🗂️ Estructura del repo y equipo
-
-```
-contracts/    Solidity + Foundry: VegaRegistry, tests y deploy              → I1 Contratos
-processing/   Sentinel-2 (STAC) → NDWI → registros hasheados                → I2 Datos
-relayer/      sella las mediciones en Fuji con ethers.js                    → I3 Relayer + Infra
-frontend/     React + Vite + Leaflet + Chart.js, botón "Verificar"          → I4 Frontend
-shared/       tipos, hash canónico, ABI y dirección del deploy (de todos)
-sample-data/  humedales GeoJSON, mediciones mock/reales, respuestas de APIs
-docs/         reparto de roles, interfaces y roadmap por integrante
-```
-
-- **Reparto de tareas y línea de tiempo:** [`docs/ROLES.md`](docs/ROLES.md)
-- **Interfaces congeladas entre módulos:** [`docs/INTERFACES.md`](docs/INTERFACES.md)
-- **Roadmap individual:** [`docs/roadmap/`](docs/roadmap/)
-- **Avances y próximos pasos por integrante:** [`docs/AVANCES.md`](docs/AVANCES.md)
+Requisito recomendado: **Node.js 22 y npm**. Desde la raíz del repositorio:
 
 ```bash
-npm install          # instala todos los workspaces (Node 20+)
-npm run mock         # genera sample-data/measurements.mock.json
-npm run dev:front    # frontend en modo mock → http://localhost:5173
-npm run dry -w @vega/relayer   # valida los hashes sin enviar tx
-npm run typecheck    # antes de cada merge
-cp .env.example .env # variables (PRIVATE_KEY solo de la cuenta del hackathon)
+npm ci
+npm run demo -w @vega/frontend
 ```
 
----
+El navegador abre `http://127.0.0.1:5173/?demo=1`. Si el puerto está ocupado, usar el puerto que indique Vite.
 
-## 🚀 Pasos de desarrollo
+El recorrido preparado incluye un **análisis Sentinel-2 real precalculado** del Salar del Hombre Muerto:
 
-### Día 1 (miércoles 11): setup y contrato
-- [x] Crear el repo y la estructura: `contracts/`, `relayer/`, `frontend/`, `sample-data/`
-- [x] Instalar **Core Wallet**, crear una cuenta solo para el hackathon y agregar la red **Fuji**
-- [x] Pedir AVAX de prueba en el **faucet de Builder Hub**
-- [ ] Elegir el salar y dibujar los polígonos de 2 o 3 humedales en GeoJSON (geojson.io + Copernicus Browser)
-- [ ] Probar **Earth Search STAC**: buscar escenas Sentinel-2 del polígono con `eo:cloud_cover < 20` y guardar la respuesta en `sample-data/`
-- [x] Escribir `VegaRegistry.sol` y sus tests en Foundry
-- [x] **Desplegar en Fuji temprano** y guardar la dirección y el link al explorer
+- 35 mediciones de un AOI en 36 ventanas mensuales del período solicitado 11/11/2023–11/11/2026.
+- 35 imágenes del área y 36 del salar; la vista usa imágenes de la adquisición correspondiente y avisa cuando necesita mostrar solo el AOI.
+- Play/pausa, velocidad, selección de fecha y gráfico sincronizado.
+- Calidad de observación, procedencia, descarga JSON y prueba controlada de alteración del registro.
 
-### Día 2 (jueves 12): datos, relayer y frontend
-- [ ] Script de NDWI: descargar las bandas B03 y B08 (COG) del polígono y calcular el NDWI medio
-- [ ] Generar la **serie histórica** (por ejemplo, una escena por mes de los últimos 2 o 3 años)
-- [ ] Relayer: armar el registro JSON → `keccak256` → `recordMeasurement()` firmado con ethers.js
-- [ ] Sellar la serie histórica on-chain y forzar al menos **un `WaterAlert` real**
-- [ ] Frontend: mapa Leaflet con polígonos, gráfico NDWI y lectura de eventos del contrato
-- [ ] Botón **"Verificar"**: recalcular el hash del registro y compararlo con el on-chain
-- [ ] Desplegar el backend y el relayer en **Oracle Cloud**, y el frontend en Vercel
+El cálculo terminó el **11/11/2026**. La demo principal usa archivos locales y no necesita el backend de procesamiento ni un RPC. La vista cartográfica de integración y las fuentes externas del navegador pueden requerir conexión.
 
-### Noche del día 2 o antes de las 09:00 del viernes 13: entrega
-- [ ] **Pitch deck (5 a 7 slides):** problema → solución → cómo funciona (dato → relayer → contrato) → **por qué blockchain** → demo → modelo (quién paga) → próximos pasos y fuentes
-- [ ] **Video demo (1 a 3 min):** problema, el dato entrando, la tx en el explorer de Fuji y la verificación. Usar 1080p, notificaciones apagadas y tener una tx de respaldo.
-- [ ] README final con la dirección del contrato y los links
-- [ ] `sample-data/` con respuestas reales de cada API (plan B si falla internet)
+La comprobación del caso preparado es de **integridad local**: no demuestra una publicación en Fuji. La sección de integración distingue entre simulación mock y lectura de cadena.
 
----
+### Analizar otro GeoJSON
 
-## 📦 Checklist de entrega (antes del 13/11, 09:00)
+Iniciar la API y el frontend en dos terminales:
 
-- [x] **Contrato desplegado en Fuji** + link al explorer → [`0xBeD76C9B117eC31022aE7f07B0982545C16D1DD5`](https://explorer-test.avax.network/c-chain/address/0xBeD76C9B117eC31022aE7f07B0982545C16D1DD5)
-- [ ] **Video demo** con una acción on-chain → *(link)*
-- [ ] **Pitch deck** con la slide "por qué blockchain" → *(link)*
-- [ ] **Repo** → este repositorio
-- [ ] **Atribución** de las fuentes de datos (ver abajo)
+```bash
+# Terminal 1: API en http://127.0.0.1:8787
+npm run serve -w @vega/processing
+```
 
-## 📊 Criterios de evaluación: cómo los cubrimos
+```bash
+# Terminal 2: interfaz
+npm run dev:front
+```
 
-| Criterio | Vega |
+Abrir la interfaz, desplegar **“Analizar otra área · importar GeoJSON”**, completar el salar y el período, cargar el archivo e iniciar el trabajo. Los resultados terminados alimentan el explorador temporal.
+
+El importador web admite hasta cinco polígonos simples y archivos de 5 MB; la API tiene un alcance geométrico más amplio, incluido MultiPolygon y agujeros. Consultar la [API de procesamiento](processing/API.md) antes de preparar una geometría compleja. Una corrida nueva requiere internet y puede tardar minutos; los resultados precalculados no representan procesamiento instantáneo.
+
+## Estado actual
+
+Estado del repositorio y comprobaciones locales al **16/11/2026**. Las referencias a publicaciones externas conservan el alcance de la evidencia documentada; no son una auditoría nueva de la red.
+
+| Componente | Disponible | Pendiente |
+|---|---|---|
+| Interfaz | Landing SATY, GeoJSON, explorador temporal, calidad y procedencia | Confirmar un despliegue público |
+| Motor Sentinel-2 | STAC, mosaicos, máscara SCL, NDWI y PNG por área/salar | Comparaciones independientes y validación científica |
+| Catálogo regional | API con 135 salares/salinas y 506 cuerpos de agua de las fuentes documentadas | Integrar el selector regional en la web y validar cada área de uso |
+| Serie histórica | 105 registros experimentales de 2023–2025 sobre tres AOI de Hombre Muerto | Validar límites y umbrales; no son polígonos oficiales |
+| Caso de demo | Análisis separado de 35 mediciones, imágenes locales y reproducción comprobada en navegador | Validar una corrida nueva completa con las condiciones del entorno de presentación |
+| Blockchain | Contrato desplegado en Fuji, relayer y verificación preparados | Auditar independientemente las publicaciones declaradas |
+| Tocomar | Sitio propuesto para avanzar con la validación del piloto | Obtener y validar la geometría original antes de presentar resultados del sitio |
+
+La serie histórica de **105 registros** y el caso de demo de **35 mediciones** son conjuntos diferentes. No deben sumarse ni presentarse como una misma serie.
+
+El equipo declaró artefactos con **105 `txHash`**. Su correspondencia con recibos exitosos, eventos y estado del contrato sigue sujeta a verificación independiente: ver la [auditoría de publicación](docs/CHAIN_PUBLICATION_AUDIT.md).
+
+## Qué mide el NDWI y cuáles son sus límites
+
+```text
+NDWI = (B03 − B08) / (B03 + B08)
+B03: verde · B08: infrarrojo cercano
+```
+
+El MVP calcula el promedio del indicador sobre los píxeles aceptados dentro del AOI. El valor se almacena escalado por 10.000 para el registro y se muestra entre −1 y 1.
+
+- Es un **indicador espectral asociado al agua libre en superficie**; no mide directamente volumen, agua subterránea ni nivel de salmuera.
+- Una vega con vegetación puede mostrar NDWI bajo o negativo sin estar degradada. No equivale a un diagnóstico de salud del humedal.
+- Los cambios pueden relacionarse con estacionalidad, sales, hielo, vegetación u otras condiciones. El índice no demuestra contaminación ni causalidad minera.
+- Los AOI experimentales y los umbrales de integración necesitan validación. Un cruce de umbral no constituye por sí solo una alerta ecológica calibrada.
+- El MVP no implementa NDVI, NDMI ni una clasificación validada de superficie de agua en hectáreas.
+
+La proporción de píxeles válidos, la disponibilidad temporal y la procedencia acompañan al NDWI para que sus límites sean revisables.
+
+## Trazabilidad y Avalanche
+
+La blockchain es una capa de integridad del registro publicado. No certifica por sí sola que la escena, el polígono o la interpretación sean científicamente correctos.
+
+El contrato **`VegaRegistry`** conserva mediciones autorizadas, evita repetir un hash y puede emitir `WaterAlert` si existe un umbral configurado y el NDWI queda por debajo. Los registros incluyen identificador de área, valor, escena, hash y fecha de adquisición.
+
+- **Red:** Avalanche Fuji C-Chain, chain ID `43113`.
+- **Contrato:** [`0xBeD76C9B117eC31022aE7f07B0982545C16D1DD5`](https://explorer-test.avax.network/c-chain/address/0xBeD76C9B117eC31022aE7f07B0982545C16D1DD5).
+- **Datos del despliegue:** [shared/deployments/fuji.json](shared/deployments/fuji.json).
+- **Operación y requisitos:** [README del relayer](relayer/README.md) y [contratos](contracts/README.md).
+
+El modo `VITE_DATA_SOURCE=chain` requiere registros off-chain correspondientes y acceso al RPC. Las variables `VITE_*` son públicas en el frontend; las claves privadas pertenecen exclusivamente al entorno del publicador y nunca deben incluirse en ellas.
+
+## Tecnología y estructura
+
+| Directorio | Responsabilidad y tecnología |
 |---|---|
-| **Impacto** | El agua en la Puna es un problema real del NOA. Pagan las mineras exportadoras y los compradores. |
-| **Creatividad** | Cruza dato satelital público con un registro inmutable multiparte para resolver un conflicto de confianza. |
-| **Validez** | Contrato en Fuji, mediciones reales de Sentinel-2 y alerta on-chain demostrable. |
-| **Justificación de blockchain** | Responde las 4 preguntas, incluida qué pasa si el dato miente. |
-| **Presentación** | Video, pitch y atribución de fuentes. |
+| `frontend/` | React, TypeScript y Vite; Leaflet, Chart.js y ethers.js |
+| `processing/` | Servicio Node.js/TypeScript; STAC, COG/GeoTIFF, mosaicos, NDWI y PNG |
+| `relayer/` | Validación de registros y publicación autorizada con ethers.js |
+| `contracts/` | Solidity y Foundry; contrato, tests y despliegue |
+| `shared/` | Tipos, hash canónico, ABI y configuración compartida |
+| `sample-data/` | Geometrías, registros experimentales y evidencia de procesamiento |
+| `frontend/public/demo/` | Caso real precalculado incluido en la demo |
+| `artifacts/video-v2/` | Video del pitch vigente, clips y guía para edición |
+| `docs/` | Interfaces, alcance, operación y documentación del equipo |
+
+**SATY** es la identidad pública. El repositorio `Vega`, los workspaces `@vega/*` y el contrato `VegaRegistry` conservan sus nombres técnicos para mantener compatibilidad.
+
+### Comprobaciones
+
+```bash
+npm run typecheck
+npm test --workspaces --if-present
+npm run build -w @vega/frontend
+```
+
+La integración local pasó **30 tests**, typecheck, build y una prueba en navegador del caso preparado. La prueba de integración de un análisis nuevo utilizó una respuesta de API de prueba; no sustituye una corrida satelital nueva de extremo a extremo. Las pruebas de Solidity se ejecutan por separado con Foundry; ver [contracts/README.md](contracts/README.md).
+
+## Próximos pasos
+
+1. Obtener y validar la geometría fuente del piloto de Tocomar.
+2. Contrastar fechas, imágenes y cálculos con especialistas y fuentes independientes.
+3. Revisar indicadores adecuados para vegas con vegetación y calibrar las reglas de interpretación.
+4. Auditar las transacciones declaradas y documentar una publicación aprobada verificable.
+5. Completar una corrida nueva integral, desplegar los servicios y ampliar el acceso a equipos e instituciones.
+6. Documentar el desafío específico y la página del equipo en NASA Space Apps Challenge.
+
+## Presentación y documentación
+
+- **[Video principal · 3:20](https://drive.google.com/file/d/1rW17Wow7_g7PO2O40emRCBVzc96JT3yc/view?usp=sharing)**.
+- [Pitch vigente](artifacts/video-v2/PITCH-UTILIZADO.md).
+- [Guía de tiempos para Sol](artifacts/video-v2/GUIA-PARA-SOL.md) y [clips para editar](artifacts/video-v2/SATY-pitch-nuevo-clips.zip).
+- [Cómo grabar y operar la demo](docs/GRABAR_DEMO.md).
+- [API de procesamiento](processing/API.md), [catálogo](processing/CATALOG.md) e [interfaces compartidas](docs/INTERFACES.md).
+- [Identidad SATY](docs/BRAND_SATY.md) y [auditoría de publicación](docs/CHAIN_PUBLICATION_AUDIT.md).
+
+Los documentos de coordinación y guiones anteriores conservan cortes históricos. Para la presentación actual, usar el pitch enlazado arriba y distinguir el estado local del estado externo verificado.
+
+## Datos abiertos y atribución
+
+- **Copernicus Sentinel-2 L2A:** Contains modified Copernicus Sentinel data 2023–2026, processed by SATY/Vega. Cada fotograma conserva el año de adquisición y su atribución.
+- **Acceso a escenas:** [Earth Search / Element 84](https://earth-search.aws.element84.com/v1) sobre AWS Open Data.
+- **Catálogo regional:** fuentes IGN/USGS documentadas en [processing/CATALOG.md](processing/CATALOG.md). Los conteos reflejan esas fuentes y su snapshot, no un inventario ecológico exhaustivo.
+- **Mapa base del visor de integración:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- **Evento:** [NASA Space Apps Challenge](https://www.spaceappschallenge.org/) y [desafíos oficiales](https://www.spaceappschallenge.org/2026/challenges/). No se declara aval científico de NASA ni una selección oficial del proyecto.
 
 ---
 
-## 🎤 Pitch en una frase
-
-> **"SATY: datos satelitales del agua de la Puna, con evidencia reproducible y trazabilidad verificable."**
-
----
-
-## 📚 Atribución de datos
-
-- Contains modified Copernicus Sentinel data 2026, processed by Vega.
-- Imágenes de mapa base: NASA Global Imagery Browse Services (GIBS), parte de NASA ESDIS.
-- Cartografía base: Natural Earth (dominio público).
-- Acceso a Sentinel-2 vía Earth Search (Element 84) sobre AWS Open Data.
-
-## 🔗 Recursos
-
-- Guía del track: https://avalanche-track.vercel.app/guia
-- Avalanche Docs: https://docs.avax.network · Avalanche Academy · Builder Hub
-- Explorer Fuji: https://explorer-test.avax.network/c-chain
-- Earth Search STAC: https://earth-search.aws.element84.com/v1
-- Copernicus Browser: https://browser.dataspace.copernicus.eu
-
----
-
-*SATY: observar el agua, comprender el territorio y cuidar los humedales de la Puna.*
+**SATY. Observar el agua. Comprender sus cambios. Generar evidencia.**
