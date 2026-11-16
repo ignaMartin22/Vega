@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "demo": "vite --host 127.0.0.1 --open /?demo=1",
     "dev": "vite",
     "build": "tsc -p . && vite build",
     "preview": "vite preview",

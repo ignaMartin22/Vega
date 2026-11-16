@@ -1,0 +1,60 @@
+{
+  "file": "artifacts\\video\\SATY-pitch-3m20.mp4",
+  "bytes": 14943891,
+  "durationSeconds": 200,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "codec": "H.264",
+  "audioTracks": 0,
+  "subtitleTracks": 0,
+  "fullDecode": "passed",
+  "chapters": [
+    {
+      "name": "01-territorio",
+      "from": 0,
+      "to": 22
+    },
+    {
+      "name": "02-sentinel",
+      "from": 22,
+      "to": 40
+    },
+    {
+      "name": "03-metodo-calidad",
+      "from": 40,
+      "to": 66
+    },
+    {
+      "name": "04-contexto-ndwi",
+      "from": 66,
+      "to": 86
+    },
+    {
+      "name": "05-sistema-real",
+      "from": 86,
+      "to": 132
+    },
+    {
+      "name": "06-trazabilidad",
+      "from": 132,
+      "to": 154
+    },
+    {
+      "name": "07-serie-experimental",
+      "from": 154,
+      "to": 176
+    },
+    {
+      "name": "08-validacion",
+      "from": 176,
+      "to": 192
+    },
+    {
+      "name": "09-cierre",
+      "from": 192,
+      "to": 200
+    }
+  ],
+  "source": "Original vector animation, real Sentinel-2 assets, real local app recording. SATY presentation branding; local integrity check, no demonstrated chain publication."
+}

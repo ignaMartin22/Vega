@@ -15,6 +15,8 @@ export function VerifyButton({ measurement }: { measurement: OnchainMeasurement 
   const isCurrentResult = result?.dataHash.toLowerCase() === measurement.dataHash.toLowerCase();
   const status = isCurrentResult ? result.status : null;
   const isLoading = status === "loading";
+  const chain = import.meta.env.VITE_DATA_SOURCE === 'chain';
+  const reference = chain ? 'Avalanche' : 'la fuente mock local';
 
   async function verify() {
     const dataHash = measurement.dataHash;
@@ -48,11 +50,11 @@ export function VerifyButton({ measurement }: { measurement: OnchainMeasurement 
   return (
     <div>
       <button onClick={verify} disabled={isLoading}>
-        {isLoading ? "Verificando…" : `Verificar última medición (${measurement.sceneId})`}
+        {isLoading ? "Verificando…" : chain ? 'Verificar última medición en Fuji' : 'Comprobar integridad del ejemplo mock'}
       </button>{" "}
-      {status === "ok" && <span className="badge ok">✔ registro, hash y campos coinciden con Avalanche</span>}
-      {status === "hash-mismatch" && <span className="badge bad">✘ el hash del registro no coincide con Avalanche</span>}
-      {status === "field-mismatch" && <span className="badge bad">✘ los campos del registro no coinciden con los datos de Avalanche</span>}
+      {status === "ok" && <span className="badge ok">✔ registro, hash y campos coinciden con {reference}</span>}
+      {status === "hash-mismatch" && <span className="badge bad">✘ el hash del registro no coincide con {reference}</span>}
+      {status === "field-mismatch" && <span className="badge bad">✘ los campos del registro no coinciden con {reference}</span>}
       {status === "missing" && <span className="badge bad">sin registro off-chain</span>}
       {status === "error" && <span className="badge bad">no se pudo completar la verificación; intentá nuevamente</span>}
     </div>

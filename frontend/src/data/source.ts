@@ -64,7 +64,10 @@ function chainSource(): DataSource {
       }));
     },
     async getRecord(hash) {
-      records ??= fetch(import.meta.env.VITE_RECORDS_URL || "/records.json").then((r) => r.json());
+      records ??= fetch(import.meta.env.VITE_RECORDS_URL || "/records.json").then((r) => {
+        if (!r.ok) throw new Error(`No se pudieron cargar registros (HTTP ${r.status})`);
+        return r.json();
+      }).catch(error => {records = null; throw error;});
       const m = (await records).find((x) => x.dataHash === hash);
       return m && strip(m);
     },

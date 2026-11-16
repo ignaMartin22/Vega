@@ -14,3 +14,11 @@ contracts/lib/
 # Datos pesados (bandas COG descargadas)
 sample-data/raw/
 *.tif
+# Local audiovisual production tools and intermediate recordings
+artifacts/video-tools/
+artifacts/video-production/raw/
+artifacts/video-production/SATY-master.webm
+artifacts/video-production/storyboard/
+artifacts/video-production/__pycache__/
+artifacts/video-production/SATY-master-v2.webm
+artifacts/video-production/storyboard-v2/

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { WetlandFeature } from "../data/source";
 import { parseAnalysisGeoJson, type AnalysisGeoJsonFeature } from "../data/analysis-geojson";
+import type { EvolutionResult } from '../data/evolution';
 
 const API_BASE = (import.meta.env.VITE_ANALYSIS_API_URL || "http://127.0.0.1:8787").replace(/\/$/, "");
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -12,13 +13,7 @@ interface JobSnapshot {
   error?: string;
   resultUrl?: string;
 }
-interface AnalysisResult {
-  areas: Array<{ feature: WetlandFeature }>;
-  measurements: Array<{ wetlandId: number; ndwi: number; sceneId: string; timestamp: number; dataHash: string }>;
-  frames: Array<{ frameId: string; wetlandId: number; capturedAt: string; imageUrl: string; bbox: number[]; attribution: string }>;
-  issues: Array<{ wetlandId: number; window: number; code: string; message: string }>;
-  publication: { status: string; reviewRequired: boolean };
-}
+type AnalysisResult = EvolutionResult;
 
 const terminal = (status: JobStatus) => ["succeeded", "partial", "no_data", "failed"].includes(status);
 const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
@@ -27,9 +22,10 @@ const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, re
   signal.addEventListener("abort", onAbort, { once: true });
 });
 
-export function GeoJsonAnalysis({ onPreview, onReset }: {
+export function GeoJsonAnalysis({ onPreview, onReset, onResult }: {
   onPreview: (features: WetlandFeature[]) => void;
   onReset: () => void;
+  onResult: (result: EvolutionResult) => void;
 }) {
   const [salarName, setSalarName] = useState("");
   const [salarId, setSalarId] = useState("");
@@ -107,6 +103,10 @@ export function GeoJsonAnalysis({ onPreview, onReset }: {
             if (resultResponse.ok) {
               const data = await resultResponse.json() as AnalysisResult;
               setResult(data); setSelectedFrame(0);
+              const evolution = data;
+              onResult({...evolution, analysisId:started.analysisId,
+                frames:evolution.frames.map(frame => ({...frame,imageUrl:new URL(frame.imageUrl, API_BASE).toString()})),
+                salarFrames:evolution.salarFrames?.map(frame => ({...frame,imageUrl:new URL(frame.imageUrl, API_BASE).toString()}))});
               if (data.areas?.length) onPreview(data.areas.map((area) => area.feature));
             } else if (resultResponse.status !== 409) {
               const detail = await resultResponse.json().catch(() => ({}));

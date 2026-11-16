@@ -1,0 +1,60 @@
+{
+  "file": "artifacts\\video-v2\\SATY-pitch-nuevo-3m20.mp4",
+  "bytes": 12728528,
+  "durationSeconds": 200,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "codec": "H.264",
+  "audioTracks": 0,
+  "subtitleTracks": 0,
+  "fullDecode": "passed",
+  "chapters": [
+    {
+      "name": "01-problema",
+      "from": 0,
+      "to": 32
+    },
+    {
+      "name": "02-solucion",
+      "from": 32,
+      "to": 56
+    },
+    {
+      "name": "03-geojson",
+      "from": 56,
+      "to": 68
+    },
+    {
+      "name": "04-procesamiento",
+      "from": 68,
+      "to": 80
+    },
+    {
+      "name": "05-resultados-reales",
+      "from": 80,
+      "to": 99
+    },
+    {
+      "name": "06-publicacion-autorizada",
+      "from": 99,
+      "to": 112
+    },
+    {
+      "name": "07-diferenciales",
+      "from": 112,
+      "to": 151
+    },
+    {
+      "name": "08-tocomar-futuro",
+      "from": 151,
+      "to": 180
+    },
+    {
+      "name": "09-cierre",
+      "from": 180,
+      "to": 200
+    }
+  ],
+  "source": "Original vector animation, real Sentinel-2 assets, real local app recording. SATY presentation branding; local integrity check, no demonstrated chain publication."
+}

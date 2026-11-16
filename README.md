@@ -3,6 +3,12 @@
 **Evidencia satelital del agua de la Puna, con trazabilidad verificable.**
 Confianza verificable entre la minería, las comunidades y los compradores de litio.
 
+**▶ [Ver el video de presentación de SATY · 3:20](https://drive.google.com/file/d/1rW17Wow7_g7PO2O40emRCBVzc96JT3yc/view?usp=sharing)**
+
+### Demo local para grabar
+
+Ejecutar `npm run demo -w @vega/frontend` para abrir el explorador en `http://127.0.0.1:5173/?demo=1`. Incluye un análisis Sentinel-2 real precalculado, reproducción temporal, calidad y comprobación de integridad local; el recorrido preparado no requiere API ni RPC. Guion, límites y operación: [Grabar la demo](docs/GRABAR_DEMO.md).
+
 > **Hackathon Argentina Space 2026** · Salta, 11–13 de noviembre · **Track Blockchain Avalanche**
 > **Categoría principal:** Geoespacial (un dato del espacio decide algo on-chain) · **Cruce:** RWA (trazabilidad ambiental del litio)
 > ⏰ **Entrega:** viernes 13/11 a las **09:00** (hora de Argentina)

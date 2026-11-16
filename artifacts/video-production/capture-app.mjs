@@ -1,0 +1,43 @@
+import {createRequire} from 'node:module';
+import {mkdirSync,renameSync} from 'node:fs';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE || 'playwright');
+mkdirSync('artifacts/video-production/raw',{recursive:true});
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:1920,height:1080},recordVideo:{dir:'artifacts/video-production/raw',size:{width:1920,height:1080}}});
+const page=await context.newPage();
+await page.goto('http://127.0.0.1:5173/?demo=1');
+await page.waitForFunction(()=>document.querySelector('.satellite-stage img')?.naturalWidth>0);
+await page.evaluate(()=>{
+  // Presentation name only. Data, source notices and verification outcomes remain unchanged.
+  document.querySelector('.recording-header>a').firstChild.textContent='SATY ';
+  const style=document.createElement('style');style.textContent='.advanced-workspace,.site-footer{display:none}.recording-header>a:last-child{visibility:hidden}.evolution{padding-top:15px}.satellite-stage{height:280px}.evolution-header h1{font-size:36px}.evolution-chart{height:145px;min-height:145px}.source-label{font-size:14px}.source-label small{font-size:12px}.eyebrow{font-size:10px}';document.head.append(style);
+  const pointer=document.createElement('div');pointer.id='capture-pointer';pointer.style.cssText='position:fixed;left:-40px;top:-40px;width:18px;height:18px;border:2px solid #e2af55;background:#e2af5533;border-radius:50%;z-index:100000;pointer-events:none;box-shadow:0 0 0 5px #e2af5515;transition:left .15s,top .15s';document.body.append(pointer);document.addEventListener('mousemove',e=>{pointer.style.left=e.clientX-9+'px';pointer.style.top=e.clientY-9+'px';});
+});
+async function click(locator){const box=await locator.boundingBox();if(box)await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:16});await page.waitForTimeout(350);await locator.click();}
+await page.screenshot({path:'artifacts/video-production/app-overview.png'});
+await page.waitForTimeout(1800);
+await click(page.getByRole('button',{name:'Reproducir',exact:false}));
+await page.waitForTimeout(9000);
+await click(page.getByRole('button',{name:'Pausar',exact:false}));
+await click(page.getByRole('button',{name:'Acercar al AOI',exact:false}));
+await page.waitForTimeout(3500);
+await page.locator('input[type=range]').fill('15');
+await page.waitForTimeout(3500);
+await page.locator('input[type=range]').fill('0');
+await page.waitForTimeout(2000);
+await click(page.locator('.provenance-panel summary'));
+await page.locator('.provenance-panel').scrollIntoViewIfNeeded();
+await page.waitForTimeout(3500);
+await click(page.getByRole('button',{name:'Comprobar integridad local',exact:true}));
+await page.waitForTimeout(3500);
+await click(page.getByRole('checkbox',{name:'Probar con NDWI alterado',exact:false}));
+await click(page.getByRole('button',{name:'Comprobar integridad local',exact:true}));
+await page.waitForTimeout(4000);
+await page.screenshot({path:'artifacts/video-production/app-integrity.png'});
+await page.getByRole('checkbox').uncheck();
+await page.locator('.provenance-panel summary').click();
+await page.evaluate(()=>window.scrollTo({top:0,behavior:'smooth'}));
+await page.waitForTimeout(2000);
+const video=page.video();await context.close();renameSync(await video.path(),'artifacts/video-production/raw/app.webm');await browser.close();
+console.log('Captura real de la aplicación terminada.');
