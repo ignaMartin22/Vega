@@ -1,4 +1,4 @@
-# 💧 Vega
+# 💧 SATY
 
 **Evidencia satelital del agua de la Puna, con trazabilidad verificable.**
 Confianza verificable entre la minería, las comunidades y los compradores de litio.
@@ -15,7 +15,7 @@ Ejecutar `npm run demo -w @vega/frontend` para abrir el explorador en `http://12
 
 ---
 
-## 🧭 El problema: "X le pasa a Y"
+## 🧭 El problema: información ambiental confiable
 
 > **A las comunidades de la Puna y a los compradores de litio les falta un dato confiable sobre el agua: hoy los estudios de impacto los genera la propia minera.**
 
@@ -29,18 +29,18 @@ En la Puna (Salta, Jujuy, Catamarca), la minería de litio y las comunidades com
 
 ## 💡 La solución
 
-**Vega** permite analizar humedales y áreas de interés de la Puna con imágenes Sentinel-2, conservar la procedencia de cada observación y preparar registros verificables. Una medición solo pasa a **Avalanche** después de la revisión y autorización del equipo; la blockchain aporta integridad y trazabilidad al registro publicado, no certifica por sí sola la interpretación ambiental.
+**SATY** permite analizar humedales y áreas de interés de la Puna con imágenes Sentinel-2, conservar la procedencia de cada observación y preparar registros verificables. Una medición solo pasa a **Avalanche** después de la revisión y autorización del equipo; la blockchain aporta integridad y trazabilidad al registro publicado, no certifica por sí sola la interpretación ambiental.
 
 1. **Medimos.** El servicio consulta escenas **Sentinel-2** (Copernicus), aplica controles de calidad y calcula **NDWI** sobre las áreas seleccionadas.
 2. **Revisamos y preparamos.** Cada observación conserva escena, fecha, cobertura, método y hash. Las geometrías y los umbrales requieren validación antes de publicar.
 3. **Publicamos y verificamos.** Un relayer autorizado puede registrar mediciones aprobadas en Avalanche. El contrato emite **WaterAlert** únicamente si existe un umbral configurado y la medición queda por debajo. El frontend permite contrastar el registro off-chain con la cadena.
 
-### Estado operativo del MVP · 11/11/2026
+### Estado operativo del MVP · 12/11/2026
 
 - El contrato VegaRegistry está desplegado en Avalanche Fuji.
 - El backend incorpora un catálogo regional de 135 salares/salinas y 506 cuerpos de agua cartografiados de las capas documentadas; no es un inventario ecológico exhaustivo.
 - El motor Sentinel-2 compone teselas de una misma adquisición y procesa Polygon/MultiPolygon. La importación GeoJSON de la interfaz web tiene validaciones más restrictivas que la API.
-- La serie de 105 registros del piloto Hombre Muerto es experimental. No hay evidencia versionada de que esa serie esté publicada en Fuji; no afirmar que ya está sellada.
+- La serie de 105 registros del piloto Hombre Muerto es experimental. I3 incorporó en su rama artefactos con 105 `txHash`, pero todavía falta contrastarlos con recibos exitosos, eventos `MeasurementRecorded` y `getMeasurements` en Fuji. La publicación se considera declarada, no verificada; consultar [auditoría de publicación](docs/CHAIN_PUBLICATION_AUDIT.md).
 - La interfaz inicia en modo mock si no se configura la fuente chain. No hay un despliegue público confirmado y el backend debe desplegarse por separado.
 
 Para operar localmente y conocer los límites, consultar [estado integral](docs/PROJECT_STATUS.md), [API de procesamiento](processing/API.md) y [entrega del frontend](docs/FRONTEND_HANDOFF.md).
@@ -49,7 +49,7 @@ Para operar localmente y conocer los límites, consultar [estado integral](docs/
 
 ## ✅ Test de blockchain (las 4 preguntas)
 
-| Pregunta | Respuesta de Vega |
+| Pregunta | Respuesta de SATY |
 |---|---|
 | **1. ¿Quién desconfía de quién?** | Las **comunidades** desconfían de los datos de la **minera**. Los **compradores de litio** necesitan verificar a su **proveedor** sin depender de lo que este declare. El **Estado** no tiene datos propios. Son al menos 3 partes con intereses opuestos. |
 | **2. ¿Qué evento dispara algo on-chain?** | Cuando el relayer autorizado publica una medición aprobada, el contrato registra dato + hash + fecha + fuente. Si el humedal tiene un umbral configurado y el NDWI queda por debajo, emite `WaterAlert`. |
@@ -132,6 +132,17 @@ Punto de partida: el contrato de ejemplo `ThresholdAlert` de la guía del track.
 1. L1 propia de Avalanche con validadores multiparte.
 2. Varios relayers con mediana o quórum, o Chainlink Functions.
 3. Más salares, Landsat para series largas, sensores en campo y reportes para auditorías.
+4. Índices para vegas con vegetación (por ejemplo NDMI = (B08 − B11) / (B08 + B11) o NDVI). El MVP calcula solo NDWI.
+
+### Alcance del NDWI: cuándo no alcanza
+
+El NDWI que usa el MVP, (B03 − B08) / (B03 + B08) según McFeeters, mide **agua libre en superficie**. Sirve para lagunas y espejos de agua, pero hay casos en los que no alcanza:
+
+- **Vegas y humedales con vegetación:** la vegetación da NDWI negativo aunque la vega esté sana (es el caso del AOI 3 del piloto). Un valor bajo, o el cruce de un umbral, **no indica degradación** en esas áreas.
+- **Agua subterránea, nivel de salmuera y volumen:** el índice no los ve. Las vegas de borde de salar dependen del agua subterránea, que se mide con piezómetros y caudales, no con este índice.
+- **Causa:** un cambio de NDWI puede venir de la estación, años secos, sales, hielo o turbidez. El índice no prueba la causa ni atribuye responsabilidades.
+
+Por qué importa: el daño a una vega puede ser real y verificable. En el Salar del Hombre Muerto, la Corte de Justicia de Catamarca (sentencia del 13/03/2024) tuvo por constatado, según un informe de la Dirección Provincial de Gestión Ambiental Minera del 30/09/2021, que la vega del río Trapiche se secó por la captación de agua para la actividad minera. Para seguir vegas como esa hace falta un índice de vegetación, que queda **fuera del MVP**.
 
 ---
 
@@ -213,7 +224,7 @@ cp .env.example .env # variables (PRIVATE_KEY solo de la cuenta del hackathon)
 
 ## 🎤 Pitch en una frase
 
-> **"Vega: datos satelitales del agua de la Puna que nadie puede modificar. Confianza verificable entre la minería, las comunidades y los compradores."**
+> **"SATY: datos satelitales del agua de la Puna, con evidencia reproducible y trazabilidad verificable."**
 
 ---
 
@@ -234,4 +245,4 @@ cp .env.example .env # variables (PRIVATE_KEY solo de la cuenta del hackathon)
 
 ---
 
-*Vega: por las vegas de la Puna, los humedales que queremos cuidar.*
+*SATY: observar el agua, comprender el territorio y cuidar los humedales de la Puna.*
